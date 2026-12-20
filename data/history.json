@@ -1,34 +1,5 @@
 [
   {
-    "timestamp": "2026-12-13T16:00:00+00:00",
-    "stations": {
-      "sentjakob": {
-        "level_cm": 270.0,
-        "flow_m3s": 40.5,
-        "temp_c": 4.9,
-        "status": "online"
-      },
-      "bericevo": {
-        "level_cm": null,
-        "flow_m3s": null,
-        "temp_c": null,
-        "status": "offline"
-      },
-      "moste": {
-        "level_cm": 95.0,
-        "flow_m3s": 55.1,
-        "temp_c": 4.9,
-        "status": "online"
-      },
-      "litija": {
-        "level_cm": 78.0,
-        "flow_m3s": 112.0,
-        "temp_c": 5.2,
-        "status": "online"
-      }
-    }
-  },
-  {
     "timestamp": "2026-12-13T16:30:00+00:00",
     "stations": {
       "sentjakob": {
@@ -8817,6 +8788,35 @@
   },
   {
     "timestamp": "2026-12-20T15:53:32.772289+00:00",
+    "stations": {
+      "sentjakob": {
+        "level_cm": 589.0,
+        "flow_m3s": 623.0,
+        "temp_c": 7.8,
+        "status": "online"
+      },
+      "bericevo": {
+        "level_cm": null,
+        "flow_m3s": null,
+        "temp_c": null,
+        "status": "offline"
+      },
+      "moste": {
+        "level_cm": 154.0,
+        "flow_m3s": 110.0,
+        "temp_c": 8.0,
+        "status": "online"
+      },
+      "litija": {
+        "level_cm": 288.0,
+        "flow_m3s": 749.0,
+        "temp_c": 7.9,
+        "status": "online"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-20T16:23:36.168026+00:00",
     "stations": {
       "sentjakob": {
         "level_cm": 589.0,
