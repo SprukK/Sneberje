@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sava @ Medno — Spremljanje vodostaja in pretoka</title>
+  <title>Sava @ Sneberje — Hidrološki nadzor</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -15,7 +15,7 @@
       --accent: #38bdf8;
       --purple: #a78bfa;
       --green: #22c55e;
-      --warn: #f59e0b;
+      --amber: #f59e0b;
       --danger: #ef4444;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -85,7 +85,7 @@
     .card-title { font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
     .card-value { font-size: 1.8rem; font-weight: 700; color: var(--accent); }
     .card-sub { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
-    .offline { color: var(--warn); }
+    .offline { color: var(--amber); }
     .chart-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -138,9 +138,10 @@
     }
     .filter-btn.active { color: var(--text); border-color: currentColor; }
     .filter-btn.active .dot { opacity: 1; }
-    .filter-btn[data-station="okroglo"].active { color: var(--accent); background: rgba(56, 189, 248, 0.12); }
-    .filter-btn[data-station="suha"].active { color: var(--purple); background: rgba(167, 139, 250, 0.12); }
-    .filter-btn[data-station="sentjakob"].active { color: var(--green); background: rgba(34, 197, 94, 0.12); }
+    .filter-btn[data-station="sentjakob"].active { color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+    .filter-btn[data-station="bericevo"].active { color: var(--purple); background: rgba(167, 139, 250, 0.12); }
+    .filter-btn[data-station="moste"].active { color: var(--amber); background: rgba(245, 158, 11, 0.12); }
+    .filter-btn[data-station="litija"].active { color: var(--green); background: rgba(34, 197, 94, 0.12); }
     .filter-btn[data-toggle="ghosts"].active { color: var(--danger); background: rgba(239, 68, 68, 0.12); }
     .zoom-btn.active {
       color: #0f172a;
@@ -183,8 +184,8 @@
   <div class="container">
     <header>
       <div>
-        <h1 id="t-title">Sava @ Medno — Hidrološki nadzor</h1>
-        <div class="subtitle" id="t-subtitle">Uradni podatki ARSO · 7-dnevna zgodovina · 24h ocena · Primerjava s poplavo 4. 8. 2023</div>
+        <h1 id="t-title">Sava @ Sneberje — Hidrološki nadzor</h1>
+        <div class="subtitle" id="t-subtitle">Uradni podatki ARSO · Šentjakob, Beričevo, Moste in Litija · 7-dnevna zgodovina · 24h ocena</div>
       </div>
       <div class="header-controls">
         <div class="status-badge" id="lastUpdated">Nalaganje podatkov…</div>
@@ -197,45 +198,48 @@
 
     <div class="grid">
       <div class="card">
-        <div class="card-title" id="t-card-okroglo">Sava — Okroglo (gorvodno)</div>
-        <div class="card-value" id="val-okroglo">--</div>
-        <div class="card-sub" id="sub-okroglo">--</div>
-      </div>
-      <div class="card">
-        <div class="card-title" id="t-card-suha">Sora — Suha (pritok)</div>
-        <div class="card-value" id="val-suha">--</div>
-        <div class="card-sub" id="sub-suha">--</div>
-      </div>
-      <div class="card">
-        <div class="card-title" id="t-card-medno">Sava — Medno (cilj)</div>
-        <div class="card-value" id="val-medno">--</div>
-        <div class="card-sub" id="sub-medno">--</div>
-      </div>
-      <div class="card">
-        <div class="card-title" id="t-card-sentjakob">Sava — Šentjakob (dolvodno)</div>
+        <div class="card-title" id="t-card-sentjakob">Sava — Šentjakob (pri Sneberju)</div>
         <div class="card-value" id="val-sentjakob">--</div>
         <div class="card-sub" id="sub-sentjakob">--</div>
+      </div>
+      <div class="card">
+        <div class="card-title" id="t-card-bericevo">Kamniška Bistrica — Beričevo (pritok)</div>
+        <div class="card-value" id="val-bericevo">--</div>
+        <div class="card-sub" id="sub-bericevo">--</div>
+      </div>
+      <div class="card">
+        <div class="card-title" id="t-card-moste">Ljubljanica — Moste (pritok)</div>
+        <div class="card-value" id="val-moste">--</div>
+        <div class="card-sub" id="sub-moste">--</div>
+      </div>
+      <div class="card">
+        <div class="card-title" id="t-card-litija">Sava — Litija (dolvodno)</div>
+        <div class="card-value" id="val-litija">--</div>
+        <div class="card-sub" id="sub-litija">--</div>
       </div>
     </div>
 
     <div class="chart-card">
       <div class="chart-header">
-        <h2 id="t-hist-title">7-dnevni pretok (m³/s) v primerjavi s poplavami 4. 8. 2023</h2>
+        <h2 id="t-hist-title">7-dnevni pretok (m³/s) — okolica Sneberja</h2>
       </div>
 
       <div class="controls-row">
         <div class="filter-bar">
-          <button class="filter-btn active" data-station="okroglo" onclick="toggleStation('okroglo')">
-            <span class="dot"></span><span>Okroglo</span>
-          </button>
-          <button class="filter-btn active" data-station="suha" onclick="toggleStation('suha')">
-            <span class="dot"></span><span>Suha (Sora)</span>
-          </button>
           <button class="filter-btn active" data-station="sentjakob" onclick="toggleStation('sentjakob')">
             <span class="dot"></span><span>Šentjakob</span>
           </button>
+          <button class="filter-btn active" data-station="bericevo" onclick="toggleStation('bericevo')">
+            <span class="dot"></span><span>Beričevo</span>
+          </button>
+          <button class="filter-btn active" data-station="moste" onclick="toggleStation('moste')">
+            <span class="dot"></span><span>Moste</span>
+          </button>
+          <button class="filter-btn active" data-station="litija" onclick="toggleStation('litija')">
+            <span class="dot"></span><span>Litija</span>
+          </button>
           <button class="filter-btn active" data-toggle="ghosts" onclick="toggleGhosts()">
-            <span class="dot"></span><span id="t-btn-ghosts">2023 vrhovi</span>
+            <span class="dot"></span><span id="t-btn-ghosts">2023 vrh</span>
           </button>
         </div>
 
@@ -255,7 +259,7 @@
 
     <div class="chart-card">
       <div class="chart-header">
-        <h2 id="t-fc-title">24-urna ocena pretoka v Mednem (m³/s)</h2>
+        <h2 id="t-fc-title">24-urna ocena pretoka pri Sneberju (m³/s)</h2>
         <span class="subtitle" id="t-fc-meta"></span>
       </div>
       <div class="chart-wrap" style="cursor: default;">
@@ -267,12 +271,12 @@
   </div>
 
   <script>
-    const REF_2023 = { okroglo: 743, suha: 950, sentjakob: 1850 };
-    const filterState = { okroglo: true, suha: true, sentjakob: true, ghosts: true };
+    const REF_2023 = { sentjakob: 1850 };
+    const filterState = { sentjakob: true, bericevo: true, moste: true, litija: true, ghosts: true };
     const ZOOM_WINDOWS = { day: null, hour: 48, "30m": 12 };
 
     let currentLang = "sl";
-    try { currentLang = localStorage.getItem("sava_lang") || "sl"; } catch (e) {}
+    try { currentLang = localStorage.getItem("sava_sneberje_lang") || "sl"; } catch (e) {}
 
     let cachedHistory = [];
     let historyChartInst = null;
@@ -282,72 +286,68 @@
 
     const I18N = {
       sl: {
-        pageTitle: "Sava @ Medno — Spremljanje vodostaja in pretoka",
-        title: "Sava @ Medno — Hidrološki nadzor",
-        subtitle: "Uradni podatki ARSO · 7-dnevna zgodovina · 24h ocena · Primerjava s poplavo 4. 8. 2023",
+        pageTitle: "Sava @ Sneberje — Hidrološki nadzor",
+        title: "Sava @ Sneberje — Hidrološki nadzor",
+        subtitle: "Uradni podatki ARSO · Šentjakob, Beričevo, Moste in Litija · 7-dnevna zgodovina · 24h ocena",
         updated: "Posodobljeno",
-        waiting: "Ni podatkov (preverite data/history.json)",
-        cardOkroglo: "Sava — Okroglo (gorvodno)",
-        cardSuha: "Sora — Suha (pritok)",
-        cardMedno: "Sava — Medno (cilj)",
-        cardSentjakob: "Sava — Šentjakob (dolvodno)",
+        waiting: "Ni podatkov (zaženite GitHub Action)",
+        cardSentjakob: "Sava — Šentjakob (pri Sneberju)",
+        cardBericevo: "Kamniška Bistrica — Beričevo (pritok)",
+        cardMoste: "Ljubljanica — Moste (pritok)",
+        cardLitija: "Sava — Litija (dolvodno)",
         offline: "Ni povezave",
         noTelemetry: "Ni trenutnih podatkov ARSO",
-        mednoFallback: "Brez podatkov — spremljajte Okroglo + Suha",
         level: "Vodostaj",
-        histTitle: "7-dnevni pretok (m³/s) v primerjavi s poplavami 4. 8. 2023",
-        btnGhosts: "2023 vrhovi",
+        histTitle: "7-dnevni pretok (m³/s) — okolica Sneberja",
+        btnGhosts: "2023 vrh",
         zoomDay: "Dnevno (7 dni)",
         zoomHour: "Po urah (24 h)",
         zoom30m: "30 min (6 h)",
         zoomHint: "Povlecite levo/desno po grafu za premikanje po času.",
-        refNote: "<strong>Referenca poplav 4. avgust 2023 (črtkane linije):</strong> Okroglo: <strong>743 m³/s</strong> · Sora (Suha): ~<strong>950 m³/s</strong> · Šentjakob / skupni vrh pri Mednem: ~<strong>1.850 m³/s</strong>.",
-        fcTitle: "24-urna ocena pretoka v Mednem (m³/s)",
-        fcMeta: "Ocenjeno iz gorvodnih pretokov + napovedi padavin Open-Meteo (Medvode/Škofja Loka)",
+        refNote: "<strong>Referenca poplav 4. avgust 2023:</strong> Črtkana črta označuje ocenjeni vrh Save na odseku Medno–Šentjakob (~<strong>1.850 m³/s</strong>). Pritoka Kamniška Bistrica (Beričevo) in Ljubljanica (Moste) neposredno vplivata na vodostaj v Sneberju in dolvodno proti Litiji.",
+        fcTitle: "24-urna ocena pretoka pri Sneberju (m³/s)",
+        fcMeta: "Ocenjeno iz pretokov + napovedi padavin Open-Meteo (Sneberje, Ljubljana)",
         footer: "Viri podatkov: samodejne postaje ARSO prek GitHub Actions in napoved padavin Open-Meteo.",
-        dsOkroglo: "Sava @ Okroglo",
-        dsSuha: "Sora @ Suha",
         dsSentjakob: "Sava @ Šentjakob",
-        dsOkrogloGhost: "Okroglo 2023 (743 m³/s)",
-        dsSuhaGhost: "Suha 2023 (~950 m³/s)",
-        dsSentjakobGhost: "Šentjakob 2023 (~1.850 m³/s)",
-        dsEstMedno: "Ocena pretoka Medno (m³/s)",
+        dsBericevo: "K. Bistrica @ Beričevo",
+        dsMoste: "Ljubljanica @ Moste",
+        dsLitija: "Sava @ Litija",
+        dsSentjakobGhost: "Šentjakob/Medno 2023 (~1.850 m³/s)",
+        dsEstSneberje: "Ocena pretoka Sneberje (m³/s)",
         dsRain: "Urne padavine (mm)",
         yFlow: "Pretok (m³/s)",
         yRain: "Padavine (mm)",
         locale: "sl-SI"
       },
       en: {
-        pageTitle: "Sava @ Medno — Flood & Flow Monitor",
-        title: "Sava River @ Medno — Hydrological Monitor",
-        subtitle: "Official ARSO data · 7-Day History · 24h Estimate · Aug 4, 2023 Benchmark",
+        pageTitle: "Sava @ Sneberje — Hydrological Monitor",
+        title: "Sava River @ Sneberje — Hydrological Monitor",
+        subtitle: "Official ARSO data · Šentjakob, Beričevo, Moste & Litija · 7-Day History · 24h Estimate",
         updated: "Updated",
-        waiting: "No data (check data/history.json)",
-        cardOkroglo: "Sava — Okroglo (Upstream)",
-        cardSuha: "Sora — Suha (Tributary)",
-        cardMedno: "Sava — Medno (Target)",
-        cardSentjakob: "Sava — Šentjakob (Downstream)",
+        waiting: "No data (run GitHub Action)",
+        cardSentjakob: "Sava — Šentjakob (at Sneberje)",
+        cardBericevo: "Kamniška Bistrica — Beričevo (Tributary)",
+        cardMoste: "Ljubljanica — Moste (Tributary)",
+        cardLitija: "Sava — Litija (Downstream)",
         offline: "Offline",
         noTelemetry: "No live ARSO telemetry",
-        mednoFallback: "Offline — track Okroglo + Suha",
         level: "Level",
-        histTitle: "7-Day Discharge History (m³/s) vs. August 4, 2023 Flood Benchmarks",
-        btnGhosts: "2023 peaks",
+        histTitle: "7-Day Discharge History (m³/s) — Sneberje Area",
+        btnGhosts: "2023 peak",
         zoomDay: "Day to day (7d)",
         zoomHour: "Per hour (24h)",
         zoom30m: "Per 30 min (6h)",
         zoomHint: "Click and drag left/right on the chart to scrub back and forth.",
-        refNote: "<strong>August 4, 2023 Flood Reference (dashed lines):</strong> Okroglo: <strong>743 m³/s</strong> · Sora (Suha): ~<strong>950 m³/s</strong> · Šentjakob / combined Medno peak: ~<strong>1,850 m³/s</strong>.",
-        fcTitle: "24-Hour Medno Flow Estimate (m³/s)",
-        fcMeta: "Correlated from upstream discharge + Open-Meteo rainfall (Medvode/Škofja Loka)",
+        refNote: "<strong>August 4, 2023 Flood Reference:</strong> Dashed line marks the estimated Medno–Šentjakob Sava peak (~<strong>1,850 m³/s</strong>). The Kamniška Bistrica (Beričevo) and Ljubljanica (Moste) tributaries feed directly into the Sneberje–Litija stretch.",
+        fcTitle: "24-Hour Sneberje Flow Estimate (m³/s)",
+        fcMeta: "Correlated from discharge + Open-Meteo rainfall (Sneberje, Ljubljana)",
         footer: "Data sources: ARSO automatic stations via GitHub Actions & Open-Meteo precipitation forecast.",
-        dsOkroglo: "Sava @ Okroglo",
-        dsSuha: "Sora @ Suha",
         dsSentjakob: "Sava @ Šentjakob",
-        dsOkrogloGhost: "Okroglo 2023 (743 m³/s)",
-        dsSuhaGhost: "Suha 2023 (~950 m³/s)",
-        dsSentjakobGhost: "Šentjakob 2023 (~1,850 m³/s)",
-        dsEstMedno: "Est. Medno Flow (m³/s)",
+        dsBericevo: "K. Bistrica @ Beričevo",
+        dsMoste: "Ljubljanica @ Moste",
+        dsLitija: "Sava @ Litija",
+        dsSentjakobGhost: "Šentjakob/Medno 2023 (~1,850 m³/s)",
+        dsEstSneberje: "Est. Sneberje Flow (m³/s)",
         dsRain: "Hourly Rain (mm)",
         yFlow: "Flow (m³/s)",
         yRain: "Rain (mm)",
@@ -361,10 +361,10 @@
       document.title = t.pageTitle;
       document.getElementById("t-title").textContent = t.title;
       document.getElementById("t-subtitle").textContent = t.subtitle;
-      document.getElementById("t-card-okroglo").textContent = t.cardOkroglo;
-      document.getElementById("t-card-suha").textContent = t.cardSuha;
-      document.getElementById("t-card-medno").textContent = t.cardMedno;
       document.getElementById("t-card-sentjakob").textContent = t.cardSentjakob;
+      document.getElementById("t-card-bericevo").textContent = t.cardBericevo;
+      document.getElementById("t-card-moste").textContent = t.cardMoste;
+      document.getElementById("t-card-litija").textContent = t.cardLitija;
       document.getElementById("t-hist-title").textContent = t.histTitle;
       document.getElementById("t-btn-ghosts").textContent = t.btnGhosts;
       document.getElementById("t-zoom-day").textContent = t.zoomDay;
@@ -381,7 +381,7 @@
 
     function setLang(lang) {
       currentLang = lang;
-      try { localStorage.setItem("sava_lang", lang); } catch (e) {}
+      try { localStorage.setItem("sava_sneberje_lang", lang); } catch (e) {}
       applyText();
       renderAll();
     }
@@ -409,14 +409,14 @@
       }
     }
 
-    function updateCard(id, st, fallbackText) {
+    function updateCard(id, st) {
       const t = I18N[currentLang];
       const valEl = document.getElementById(`val-${id}`);
       const subEl = document.getElementById(`sub-${id}`);
       if (!st || (st.flow_m3s == null && st.level_cm == null)) {
         valEl.textContent = t.offline;
         valEl.classList.add("offline");
-        subEl.textContent = fallbackText || t.noTelemetry;
+        subEl.textContent = t.noTelemetry;
         return;
       }
       valEl.classList.remove("offline");
@@ -433,18 +433,18 @@
         const latest = cachedHistory[cachedHistory.length - 1];
         const ts = new Date(latest.timestamp);
         document.getElementById("lastUpdated").textContent = `${t.updated}: ${ts.toLocaleString(t.locale)}`;
-        updateCard("okroglo", latest.stations.okroglo);
-        updateCard("suha", latest.stations.suha);
-        updateCard("medno", latest.stations.medno, t.mednoFallback);
         updateCard("sentjakob", latest.stations.sentjakob);
+        updateCard("bericevo", latest.stations.bericevo);
+        updateCard("moste", latest.stations.moste);
+        updateCard("litija", latest.stations.litija);
         renderHistoryChart();
         renderForecastChart(latest);
       } else {
         document.getElementById("lastUpdated").textContent = t.waiting;
-        updateCard("okroglo", null);
-        updateCard("suha", null);
-        updateCard("medno", null);
         updateCard("sentjakob", null);
+        updateCard("bericevo", null);
+        updateCard("moste", null);
+        updateCard("litija", null);
         renderForecastChart(null);
       }
     }
@@ -465,10 +465,10 @@
       });
 
       const datasets = [];
-      if (filterState.okroglo) {
+      if (filterState.sentjakob) {
         datasets.push({
-          label: t.dsOkroglo,
-          data: slice.map(h => h.stations.okroglo?.flow_m3s ?? null),
+          label: t.dsSentjakob,
+          data: slice.map(h => h.stations.sentjakob?.flow_m3s ?? null),
           borderColor: "#38bdf8",
           backgroundColor: "#38bdf8",
           borderWidth: 2,
@@ -478,9 +478,9 @@
         });
         if (filterState.ghosts) {
           datasets.push({
-            label: t.dsOkrogloGhost,
-            data: labels.map(() => REF_2023.okroglo),
-            borderColor: "rgba(56, 189, 248, 0.45)",
+            label: t.dsSentjakobGhost,
+            data: labels.map(() => REF_2023.sentjakob),
+            borderColor: "rgba(239, 68, 68, 0.55)",
             borderDash: [6, 6],
             borderWidth: 2,
             pointRadius: 0,
@@ -488,10 +488,10 @@
           });
         }
       }
-      if (filterState.suha) {
+      if (filterState.bericevo) {
         datasets.push({
-          label: t.dsSuha,
-          data: slice.map(h => h.stations.suha?.flow_m3s ?? null),
+          label: t.dsBericevo,
+          data: slice.map(h => h.stations.bericevo?.flow_m3s ?? null),
           borderColor: "#a78bfa",
           backgroundColor: "#a78bfa",
           borderWidth: 2,
@@ -499,22 +499,23 @@
           tension: 0.2,
           spanGaps: true
         });
-        if (filterState.ghosts) {
-          datasets.push({
-            label: t.dsSuhaGhost,
-            data: labels.map(() => REF_2023.suha),
-            borderColor: "rgba(167, 139, 250, 0.45)",
-            borderDash: [6, 6],
-            borderWidth: 2,
-            pointRadius: 0,
-            fill: false
-          });
-        }
       }
-      if (filterState.sentjakob) {
+      if (filterState.moste) {
         datasets.push({
-          label: t.dsSentjakob,
-          data: slice.map(h => h.stations.sentjakob?.flow_m3s ?? null),
+          label: t.dsMoste,
+          data: slice.map(h => h.stations.moste?.flow_m3s ?? null),
+          borderColor: "#f59e0b",
+          backgroundColor: "#f59e0b",
+          borderWidth: 2,
+          pointRadius: 2,
+          tension: 0.2,
+          spanGaps: true
+        });
+      }
+      if (filterState.litija) {
+        datasets.push({
+          label: t.dsLitija,
+          data: slice.map(h => h.stations.litija?.flow_m3s ?? null),
           borderColor: "#22c55e",
           backgroundColor: "#22c55e",
           borderWidth: 2,
@@ -522,17 +523,6 @@
           tension: 0.2,
           spanGaps: true
         });
-        if (filterState.ghosts) {
-          datasets.push({
-            label: t.dsSentjakobGhost,
-            data: labels.map(() => REF_2023.sentjakob),
-            borderColor: "rgba(34, 197, 94, 0.45)",
-            borderDash: [6, 6],
-            borderWidth: 2,
-            pointRadius: 0,
-            fill: false
-          });
-        }
       }
 
       if (historyChartInst) historyChartInst.destroy();
@@ -553,7 +543,6 @@
       });
     }
 
-    // Zero-dependency drag-to-scrub on the history chart
     (function setupDragScrub() {
       const wrap = document.getElementById("historyWrap");
       let dragging = false;
@@ -589,15 +578,15 @@
 
     async function renderForecastChart(latest) {
       const t = I18N[currentLang];
-      const baseOk = latest?.stations?.okroglo?.flow_m3s ?? 106;
-      const baseSuha = latest?.stations?.suha?.flow_m3s ?? 40;
-      const baseKokra = latest?.stations?.kranj_kokra?.flow_m3s ?? 20;
-      const baseMedno = latest?.stations?.sentjakob?.flow_m3s ?? (baseOk + baseSuha + baseKokra);
+      const baseSj = latest?.stations?.sentjakob?.flow_m3s ?? 250;
+      const baseBer = latest?.stations?.bericevo?.flow_m3s ?? 20;
+      const baseMoste = latest?.stations?.moste?.flow_m3s ?? 50;
+      const baseSneberje = baseSj + baseBer + baseMoste;
 
       let rain = Array(24).fill(0);
       let hours = Array.from({ length: 24 }, (_, i) => `+${i + 1}h`);
       try {
-        const res = await fetch("https://api.open-meteo.com/v1/forecast?latitude=46.135&longitude=14.415&hourly=precipitation&forecast_days=2&timezone=Europe%2FLjubljana");
+        const res = await fetch("https://api.open-meteo.com/v1/forecast?latitude=46.071&longitude=14.595&hourly=precipitation&forecast_days=2&timezone=Europe%2FLjubljana");
         if (res.ok) {
           const data = await res.json();
           const nowIdx = Math.min(new Date().getHours(), 23);
@@ -611,7 +600,7 @@
       for (let i = 0; i < 24; i++) {
         const rPrev = (rain[Math.max(0, i - 1)] || 0) * 0.5 + (rain[Math.max(0, i - 2)] || 0) * 0.5;
         rollingRain = rollingRain * 0.8 + rPrev;
-        estFlow.push(Math.round(baseMedno + rollingRain * 18));
+        estFlow.push(Math.round(baseSneberje + rollingRain * 20));
       }
 
       if (forecastChartInst) forecastChartInst.destroy();
@@ -622,7 +611,7 @@
           datasets: [
             {
               type: "line",
-              label: t.dsEstMedno,
+              label: t.dsEstSneberje,
               data: estFlow,
               borderColor: "#38bdf8",
               backgroundColor: "rgba(56,189,248,0.15)",
