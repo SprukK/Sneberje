@@ -307,7 +307,7 @@
         refNote: "<strong>Referenca poplav 4. avgust 2023:</strong> Črtkana črta označuje ocenjeni vrh Save na odseku Medno–Šentjakob (~<strong>1.850 m³/s</strong>). Pritoka Kamniška Bistrica (Beričevo) in Ljubljanica (Moste) neposredno vplivata na vodostaj v Sneberju in dolvodno proti Litiji.",
         fcTitle: "24-urna ocena pretoka pri Sneberju (m³/s)",
         fcMeta: "Ocenjeno iz pretokov + napovedi padavin Open-Meteo (Sneberje, Ljubljana)",
-        footer: "Viri podatkov: samodejne postaje ARSO prek GitHub Actions in napoved padavin Open-Meteo.",
+        footer: "Viri podatkov: samodejne postaje ARSO prek GitHub Actions / live proxy in napoved padavin Open-Meteo.",
         dsSentjakob: "Sava @ Šentjakob",
         dsBericevo: "K. Bistrica @ Beričevo",
         dsMoste: "Ljubljanica @ Moste",
@@ -341,7 +341,7 @@
         refNote: "<strong>August 4, 2023 Flood Reference:</strong> Dashed line marks the estimated Medno–Šentjakob Sava peak (~<strong>1,850 m³/s</strong>). The Kamniška Bistrica (Beričevo) and Ljubljanica (Moste) tributaries feed directly into the Sneberje–Litija stretch.",
         fcTitle: "24-Hour Sneberje Flow Estimate (m³/s)",
         fcMeta: "Correlated from discharge + Open-Meteo rainfall (Sneberje, Ljubljana)",
-        footer: "Data sources: ARSO automatic stations via GitHub Actions & Open-Meteo precipitation forecast.",
+        footer: "Data sources: ARSO automatic stations via GitHub Actions / live proxy & Open-Meteo precipitation forecast.",
         dsSentjakob: "Sava @ Šentjakob",
         dsBericevo: "K. Bistrica @ Beričevo",
         dsMoste: "Ljubljanica @ Moste",
@@ -641,6 +641,54 @@
       });
     }
 
+    const ARSO_PROXY_URL =
+      "https://api.allorigins.win/raw?url=" +
+      encodeURIComponent("https://www.arso.gov.si/xml/vode/hidro_podatki_zadnji.xml");
+
+    const LIVE_MATCH = {
+      sentjakob: { river: "sava", name: "šentjakob" },
+      bericevo: { river: "kamniška bistrica", name: "beričevo" },
+      moste: { river: "ljubljanica", name: "moste" },
+      litija: { river: "sava", name: "litija" },
+    };
+
+    function parseXmlNum(val) {
+      if (!val) return null;
+      const n = parseFloat(val.trim().replace(",", "."));
+      return Number.isFinite(n) ? n : null;
+    }
+
+    async function fetchLiveARSO() {
+      try {
+        const res = await fetch(`${ARSO_PROXY_URL}&t=${Date.now()}`);
+        if (!res.ok) return;
+        const xmlText = await res.text();
+        const doc = new DOMParser().parseFromString(xmlText, "application/xml");
+        const postaje = Array.from(doc.querySelectorAll("postaja"));
+
+        const t = I18N[currentLang];
+        for (const [key, cfg] of Object.entries(LIVE_MATCH)) {
+          const node = postaje.find(p => {
+            const reka = (p.querySelector("reka")?.textContent || "").toLowerCase();
+            const ime = (p.querySelector("merilno_mesto")?.textContent || "").toLowerCase();
+            return reka.includes(cfg.river) && (ime.includes(cfg.name) || ime.includes(cfg.name.replace("š", "s").replace("č", "c")));
+          });
+          if (node) {
+            updateCard(key, {
+              level_cm: parseXmlNum(node.querySelector("vodostaj")?.textContent),
+              flow_m3s: parseXmlNum(node.querySelector("pretok")?.textContent),
+              temp_c: parseXmlNum(node.querySelector("temp_vode")?.textContent),
+            });
+          }
+        }
+        const now = new Date();
+        document.getElementById("lastUpdated").textContent =
+          `${t.updated} (live): ${now.toLocaleTimeString(t.locale)}`;
+      } catch (e) {
+        console.warn("Live ARSO fetch failed:", e);
+      }
+    }
+
     async function loadDashboard() {
       applyText();
       try {
@@ -651,6 +699,18 @@
         }
       } catch (e) {}
       renderAll();
+      await fetchLiveARSO();
+      setInterval(async () => {
+        await fetchLiveARSO();
+        try {
+          const res = await fetch(`data/history.json?t=${Date.now()}`);
+          if (res.ok) {
+            cachedHistory = await res.json();
+            viewEndIdx = cachedHistory.length;
+            renderHistoryChart();
+          }
+        } catch (e) {}
+      }, 5 * 60 * 1000);
     }
 
     loadDashboard();
