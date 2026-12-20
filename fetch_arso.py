@@ -9,13 +9,11 @@ DATA_DIR = "data"
 HISTORY_FILE = os.path.join(DATA_DIR, "history.json")
 MAX_DAYS = 7
 
-# Station name fragments to match in ARSO XML (case-insensitive)
 TARGET_STATIONS = {
-    "okroglo": {"label": "Sava - Okroglo", "match": ["okroglo"]},
-    "medno": {"label": "Sava - Medno", "match": ["medno"]},
-    "suha": {"label": "Sora - Suha", "match": ["suha"]},
-    "sentjakob": {"label": "Sava - Šentjakob", "match": ["šentjakob", "sentjakob"]},
-    "kranj_kokra": {"label": "Kokra - Kranj", "match": ["kranj"]},
+    "sentjakob": {"label": "Sava - Šentjakob", "river": "sava", "match": ["šentjakob", "sentjakob"]},
+    "bericevo": {"label": "Kamniška Bistrica - Beričevo", "river": "kamniška bistrica", "match": ["beričevo", "bericevo"]},
+    "moste": {"label": "Ljubljanica - Moste", "river": "ljubljanica", "match": ["moste"]},
+    "litija": {"label": "Sava - Litija", "river": "sava", "match": ["litija"]},
 }
 
 
@@ -34,7 +32,7 @@ def parse_float(val):
 def fetch_arso_snapshot():
     req = urllib.request.Request(
         ARSO_XML_URL,
-        headers={"User-Agent": "SavaMednoMonitor/1.0 (GitHub Pages)"},
+        headers={"User-Agent": "SavaSneberjeMonitor/1.0 (GitHub Pages)"},
     )
     with urllib.request.urlopen(req, timeout=20) as resp:
         xml_bytes = resp.read()
@@ -54,18 +52,11 @@ def fetch_arso_snapshot():
     for postaja in root.findall(".//postaja"):
         ime = (postaja.findtext("merilno_mesto") or "").lower()
         reka = (postaja.findtext("reka") or "").lower()
-        combined = f"{reka} {ime}"
 
         for key, cfg in TARGET_STATIONS.items():
-            # Ensure Kokra Kranj doesn't accidentally match Sava Kranj
-            if key == "kranj_kokra" and "kokra" not in reka:
+            if cfg["river"] not in reka:
                 continue
-            if key in ("okroglo", "medno", "sentjakob") and "sava" not in reka:
-                continue
-            if key == "suha" and "sora" not in reka:
-                continue
-
-            if any(m in combined for m in cfg["match"]):
+            if any(m in ime for m in cfg["match"]):
                 level = parse_float(postaja.findtext("vodostaj"))
                 flow = parse_float(postaja.findtext("pretok"))
                 temp = parse_float(postaja.findtext("temp_vode"))
@@ -113,13 +104,10 @@ def save_history(history):
 def main():
     snapshot = fetch_arso_snapshot()
     history = load_history()
-
-    # Avoid duplicate timestamps if re-run quickly
     if not history or history[-1].get("timestamp") != snapshot["timestamp"]:
         history.append(snapshot)
-
     save_history(history)
-    print(f"Saved snapshot at {snapshot['timestamp']}. Total entries: {len(history)}")
+    print(f"Saved Sneberje snapshot at {snapshot['timestamp']}. Total entries: {len(history)}")
 
 
 if __name__ == "__main__":
